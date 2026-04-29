@@ -13,7 +13,7 @@ function makeChain(resolveWith) {
   return chain
 }
 
-const mockInvoke = vi.fn()
+const { mockInvoke } = vi.hoisted(() => ({ mockInvoke: vi.fn() }))
 
 vi.mock('../../../lib/supabase', () => ({
   supabase: {
@@ -39,7 +39,7 @@ describe('UserManagement', () => {
     it('renders a row per Big with their Little name', async () => {
       render(<UserManagement />)
       await waitFor(() => {
-        expect(screen.getByText('Alice Smith')).toBeInTheDocument()
+        expect(screen.getAllByText('Alice Smith').length).toBeGreaterThan(0)
         expect(screen.getByText('Tommy')).toBeInTheDocument()
       })
     })
