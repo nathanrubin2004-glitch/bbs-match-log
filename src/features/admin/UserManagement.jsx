@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
 
-function CreateBigForm() {
+function CreateBigForm({ onCreated }) {
   const [form, setForm] = useState({ full_name: '', email: '', password: '' })
   const [status, setStatus] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -20,6 +20,7 @@ function CreateBigForm() {
     } else {
       setStatus({ type: 'success', message: 'Big created successfully.' })
       setForm({ full_name: '', email: '', password: '' })
+      onCreated()
     }
   }
 
@@ -169,16 +170,22 @@ function BigsLittlesTable({ bigs }) {
 export default function UserManagement() {
   const [bigs, setBigs] = useState([])
   const [bigsLoading, setBigsLoading] = useState(true)
+  const [bigsError, setBigsError] = useState(null)
 
   const fetchBigs = useCallback(async () => {
     setBigsLoading(true)
-    const { data } = await supabase
-      .from('profiles')
-      .select('id, full_name, email, littles(full_name)')
-      .eq('role', 'big')
-      .order('full_name')
-    setBigs(data ?? [])
-    setBigsLoading(false)
+    setBigsError(null)
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name, email, littles(full_name)')
+        .eq('role', 'big')
+        .order('full_name')
+      if (error) setBigsError(error.message)
+      setBigs(data ?? [])
+    } finally {
+      setBigsLoading(false)
+    }
   }, [])
 
   useEffect(() => { fetchBigs() }, [fetchBigs])
@@ -193,7 +200,7 @@ export default function UserManagement() {
           <p className="text-xs text-gray-500 mt-0.5">Creates a new volunteer account with role = big</p>
         </div>
         <div className="px-6 py-5">
-          <CreateBigForm />
+          <CreateBigForm onCreated={fetchBigs} />
         </div>
       </div>
 
@@ -211,6 +218,9 @@ export default function UserManagement() {
         <div className="px-6 py-4 border-b border-gray-200">
           <h3 className="text-base font-bold text-gray-800">Bigs & Their Littles</h3>
         </div>
+        {bigsError && (
+          <p className="px-6 py-3 text-sm text-red-600">{bigsError}</p>
+        )}
         {bigsLoading
           ? <div className="text-center py-10 text-gray-400 text-sm">Loading…</div>
           : <BigsLittlesTable bigs={bigs} />
