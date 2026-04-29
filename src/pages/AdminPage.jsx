@@ -16,10 +16,12 @@ export default function AdminPage() {
   const [totalCount, setTotalCount]         = useState(0)
   const [page, setPage]                     = useState(1)
   const [loading, setLoading]               = useState(true)
+  const [showResolved, setShowResolved]     = useState(false)
 
-  const buildQuery = useCallback((f) => {
+  const buildQuery = useCallback((f, resolved) => {
     let q = supabase.from('meeting_logs')
       .select('*, profiles!big_id(full_name), littles(full_name)', { count: 'exact' })
+      .eq('resolved', resolved)
       .order('date', { ascending: false })
     if (f.dateFrom)    q = q.gte('date', f.dateFrom)
     if (f.dateTo)      q = q.lte('date', f.dateTo)
@@ -27,7 +29,7 @@ export default function AdminPage() {
     return q
   }, [])
 
-  const fetchLogs = useCallback(async (f, p) => {
+  const fetchLogs = useCallback(async (f, p, resolved) => {
     setLoading(true)
     let bigIds = null
     if (f.bigName) {
@@ -35,14 +37,19 @@ export default function AdminPage() {
       bigIds = ps?.map(r => r.id) ?? []
       if (!bigIds.length) { setLogs([]); setTotalCount(0); setLoading(false); return }
     }
-    let q = buildQuery(f)
+    let q = buildQuery(f, resolved)
     if (bigIds) q = q.in('big_id', bigIds)
     const from = (p-1)*PAGE_SIZE
     const { data, count } = await q.range(from, from+PAGE_SIZE-1)
     setLogs(data ?? []); setTotalCount(count ?? 0); setLoading(false)
   }, [buildQuery])
 
-  useEffect(() => { fetchLogs(applied, page) }, [applied, page, fetchLogs])
+  useEffect(() => { fetchLogs(applied, page, showResolved) }, [applied, page, showResolved, fetchLogs])
+
+  async function handleResolve(id) {
+    await supabase.from('meeting_logs').update({ resolved: true }).eq('id', id)
+    fetchLogs(applied, page, showResolved)
+  }
 
   async function handleExport() {
     let bigIds = null
@@ -50,7 +57,7 @@ export default function AdminPage() {
       const { data: ps } = await supabase.from('profiles').select('id').ilike('full_name', `%${applied.bigName}%`)
       bigIds = ps?.map(r => r.id) ?? []
     }
-    let q = buildQuery(applied)
+    let q = buildQuery(applied, showResolved)
     if (bigIds) q = q.in('big_id', bigIds)
     const { data } = await q
     exportCsv(data ?? [])
@@ -75,7 +82,9 @@ export default function AdminPage() {
           onApply={() => { setApplied(filters); setPage(1) }}
           onClear={() => { setFilters(EMPTY); setApplied(EMPTY); setPage(1) }} />
         <AdminTable logs={logs} loading={loading} totalCount={totalCount}
-          page={page} pageSize={PAGE_SIZE} onPageChange={setPage} onExport={handleExport} />
+          page={page} pageSize={PAGE_SIZE} onPageChange={setPage} onExport={handleExport}
+          onResolve={handleResolve} showResolved={showResolved}
+          onToggleResolved={() => { setShowResolved(v => !v); setPage(1) }} />
         <div className="border-t border-gray-200 pt-7">
           <UserManagement />
         </div>

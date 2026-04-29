@@ -3,12 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 
 export default function LoginPage() {
-  const [tab, setTab]           = useState('signin')
-  const [email, setEmail]       = useState('')
-  const [password, setPassword] = useState('')
-  const [fullName, setFullName] = useState('')
-  const [error, setError]       = useState('')
-  const [loading, setLoading]   = useState(false)
+  const [tab, setTab]               = useState('signin')
+  const [email, setEmail]           = useState('')
+  const [password, setPassword]     = useState('')
+  const [fullName, setFullName]     = useState('')
+  const [phone, setPhone]           = useState('')
+  const [university, setUniversity] = useState('')
+  const [organization, setOrganization] = useState('')
+  const [error, setError]           = useState('')
+  const [loading, setLoading]       = useState(false)
   const navigate = useNavigate()
 
   function switchTab(next) { setTab(next); setError('') }
@@ -23,10 +26,17 @@ export default function LoginPage() {
 
   async function handleRegister(e) {
     e.preventDefault(); setError(''); setLoading(true)
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email, password, options: { data: { full_name: fullName } },
     })
     if (error) { setError(error.message); setLoading(false); return }
+    if (data.user) {
+      await supabase.from('profiles').update({
+        phone,
+        university: university || null,
+        organization: organization || null,
+      }).eq('id', data.user.id)
+    }
     navigate('/dashboard')
   }
 
@@ -37,7 +47,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         <div className="text-center mb-7">
           <img src="/bbbs-logo.png" alt="BBBS Logo"
-            className="h-14 bg-bbbs-blue rounded-xl px-4 py-2 object-contain inline-block" />
+            className="h-36 bg-bbbs-blue rounded-xl px-6 py-3 object-contain inline-block" />
           <h1 className="text-2xl font-extrabold text-bbbs-blue mt-3">Match Log Portal</h1>
           <p className="text-gray-500 text-sm mt-1">Tracking moments that matter</p>
         </div>
@@ -102,12 +112,36 @@ export default function LoginPage() {
                 <input type="password" required minLength={8} value={password} onChange={e => setPassword(e.target.value)}
                   className={inputCls} placeholder="Minimum 8 characters" />
               </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-800 mb-1.5">Phone Number <span className="text-bbbs-orange">*</span></label>
+                <input type="tel" required value={phone} onChange={e => setPhone(e.target.value)}
+                  className={inputCls} placeholder="e.g. (555) 123-4567" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-800 mb-1.5">
+                  University <span className="text-gray-400 font-normal text-xs">(optional)</span>
+                </label>
+                <input type="text" value={university} onChange={e => setUniversity(e.target.value)}
+                  className={inputCls} placeholder="e.g. Northeastern University" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-800 mb-1.5">
+                  Organization <span className="text-gray-400 font-normal text-xs">(optional)</span>
+                </label>
+                <input type="text" value={organization} onChange={e => setOrganization(e.target.value)}
+                  className={inputCls} placeholder="e.g. BBBS Staff" />
+              </div>
               <button type="submit" disabled={loading}
                 className="w-full bg-bbbs-orange hover:bg-orange-600 text-white font-semibold rounded-lg py-3 text-sm transition-colors disabled:opacity-60">
                 {loading ? 'Creating account…' : 'Create Account'}
               </button>
             </form>
           )}
+          <div className="mt-6 pt-4 border-t border-gray-100 text-center">
+            <a href="/register/admin-BBBS" className="text-xs text-gray-400 hover:text-gray-500 transition-colors">
+              Create account as an admin →
+            </a>
+          </div>
         </div>
         <p className="text-center mt-5 text-xs text-gray-400">Big Brothers Big Sisters · Secure Portal · © 2025</p>
       </div>

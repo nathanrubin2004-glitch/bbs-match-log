@@ -6,7 +6,7 @@ export default function Navbar({ adminBadge = false }) {
     <nav className="bg-bbbs-blue h-16 flex items-center justify-between px-6 shadow-md flex-shrink-0">
       <div className="flex items-center gap-3">
         <img src="/bbbs-logo.png" alt="BBBS Logo"
-          className="h-10 bg-white rounded-md px-2 py-1 object-contain" />
+          className="h-12 bg-white rounded-md px-2 py-1 object-contain" />
         <span className="text-white font-bold text-sm hidden sm:block">Match Log Portal</span>
       </div>
       <div className="flex items-center gap-3">

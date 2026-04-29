@@ -6,7 +6,7 @@ import LogForm from '../features/log-form/LogForm'
 import MeetingHistory from '../features/meeting-history/MeetingHistory'
 
 export default function DashboardPage() {
-  const { session, profile, little } = useAuth()
+  const { session, profile, little, dataLoading } = useAuth()
   const [logs, setLogs]           = useState([])
   const [loadingLogs, setLoading] = useState(true)
 
@@ -36,13 +36,27 @@ export default function DashboardPage() {
       <Navbar />
       <div className="bg-gradient-to-r from-bbbs-blue to-bbbs-blue-mid px-6 sm:px-8 py-7 text-white">
         <p className="text-sm text-white/70">Welcome back,</p>
-        <h1 className="text-2xl font-extrabold mt-0.5">{profile?.full_name ?? '…'}</h1>
-        {little && (
-          <div className="inline-flex items-center gap-2 bg-white/15 border border-white/25 rounded-full px-4 py-1.5 text-sm mt-3">
-            <span className="w-2 h-2 bg-bbbs-orange rounded-full flex-shrink-0" />
-            Matched with <strong className="ml-0.5">{little.full_name}</strong>
-          </div>
-        )}
+        {dataLoading
+          ? <div className="h-8 w-40 bg-white/20 rounded-lg mt-0.5 animate-pulse" />
+          : <h1 className="text-2xl font-extrabold mt-0.5">{profile?.full_name || '—'}</h1>
+        }
+        <div className="mt-3">
+          {dataLoading
+            ? <div className="h-8 w-52 bg-white/20 rounded-full animate-pulse" />
+            : little
+              ? (
+                <div className="inline-flex items-center gap-2.5 bg-white/15 border border-white/25 rounded-full px-4 py-2 text-sm">
+                  <span className="w-2 h-2 bg-bbbs-orange rounded-full flex-shrink-0" />
+                  <span>Matched with <strong className="text-white">{little.full_name}</strong></span>
+                </div>
+              )
+              : (
+                <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-2 text-sm text-white/60">
+                  No Little assigned yet — contact your coordinator
+                </div>
+              )
+          }
+        </div>
         <div className="flex gap-3 mt-4 flex-wrap">
           {[{ n: totalMeetings, l: 'Total Meetings' }, { n: thisMonth, l: 'This Month' }, { n: `${totalHours}h`, l: 'Total Hours' }].map(s => (
             <div key={s.l} className="bg-white/15 border border-white/20 rounded-lg px-4 py-2 text-center min-w-[80px]">
