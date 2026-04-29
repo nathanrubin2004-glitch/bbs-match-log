@@ -78,6 +78,7 @@ describe('UserManagement', () => {
       fireEvent.click(screen.getByRole('button', { name: /create little/i }))
 
       await waitFor(() => {
+        expect(supabase.from).toHaveBeenCalledWith('littles')
         expect(screen.getByText('Little created successfully.')).toBeInTheDocument()
       })
     })
@@ -109,12 +110,10 @@ describe('UserManagement', () => {
 
       render(<UserManagement />)
 
-      const inputs = screen.getAllByRole('textbox')
-      // inputs[0] = Big full name, inputs[1] = email; password is type="password" not textbox
-      fireEvent.change(inputs[0], { target: { value: 'Jane Doe' } })
-      fireEvent.change(inputs[1], { target: { value: 'jane@example.com' } })
-      // password input is not a "textbox" role
-      const passwordInput = document.querySelector('input[type="password"]')
+      const [bigNameInput] = screen.getAllByLabelText(/full name/i, { selector: 'input' })
+      fireEvent.change(bigNameInput, { target: { value: 'Jane Doe' } })
+      fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'jane@example.com' } })
+      const passwordInput = screen.getByLabelText(/password/i)
       fireEvent.change(passwordInput, { target: { value: 'password123' } })
 
       fireEvent.click(screen.getByRole('button', { name: /create big/i }))
@@ -132,10 +131,10 @@ describe('UserManagement', () => {
 
       render(<UserManagement />)
 
-      const inputs = screen.getAllByRole('textbox')
-      fireEvent.change(inputs[0], { target: { value: 'Jane Doe' } })
-      fireEvent.change(inputs[1], { target: { value: 'jane@example.com' } })
-      const passwordInput = document.querySelector('input[type="password"]')
+      const [bigNameInput] = screen.getAllByLabelText(/full name/i, { selector: 'input' })
+      fireEvent.change(bigNameInput, { target: { value: 'Jane Doe' } })
+      fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'jane@example.com' } })
+      const passwordInput = screen.getByLabelText(/password/i)
       fireEvent.change(passwordInput, { target: { value: 'password123' } })
 
       fireEvent.click(screen.getByRole('button', { name: /create big/i }))
