@@ -16,7 +16,12 @@ function CreateBigForm({ onCreated }) {
     })
     setLoading(false)
     if (error) {
-      setStatus({ type: 'error', message: error.message })
+      let message = error.message
+      try {
+        const body = await error.context?.json()
+        if (body?.error) message = body.error
+      } catch {}
+      setStatus({ type: 'error', message })
     } else {
       setStatus({ type: 'success', message: 'Big created successfully.' })
       setForm({ full_name: '', email: '', password: '' })
