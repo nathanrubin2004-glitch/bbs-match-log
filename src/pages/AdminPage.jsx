@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar'
 import AdminFilters from '../features/admin/AdminFilters'
 import AdminTable from '../features/admin/AdminTable'
 import { exportCsv } from '../features/admin/exportCsv'
+import UserManagement from '../features/admin/UserManagement'
 
 const PAGE_SIZE = 10
 const EMPTY = { bigName: '', dateFrom: '', dateTo: '', meetingType: '' }
@@ -75,6 +76,9 @@ export default function AdminPage() {
           onClear={() => { setFilters(EMPTY); setApplied(EMPTY); setPage(1) }} />
         <AdminTable logs={logs} loading={loading} totalCount={totalCount}
           page={page} pageSize={PAGE_SIZE} onPageChange={setPage} onExport={handleExport} />
+        <div className="border-t border-gray-200 pt-7">
+          <UserManagement />
+        </div>
       </div>
     </div>
   )
